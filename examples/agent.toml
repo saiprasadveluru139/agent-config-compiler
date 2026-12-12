@@ -1,0 +1,39 @@
+# Example agent.toml — the single source of truth for this project's
+# agent configuration. Compile it with:
+#
+#   agent-config-compiler compile --source examples/agent.toml --output-directory compiled-example
+#
+# and guard it in CI with:
+#
+#   agent-config-compiler check --source examples/agent.toml --output-directory compiled-example
+
+targets = ["claude-code", "cursor", "vscode", "codex"]
+
+[project]
+name = "example-project"
+
+[instructions]
+text = '''
+Always run the test suite before committing.
+Never edit a generated file by hand; edit agent.toml and recompile.
+Must keep instruction files short enough to read in one sitting.
+'''
+
+[limits]
+maximum_instruction_lines = 300
+
+[[servers]]
+name = "filesystem"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "."]
+
+[servers.environment_variables]
+PROJECT_ROOT = "."
+# A secret is a reference, never a value: each client resolves the
+# environment variable itself when it starts the server.
+FILESYSTEM_API_TOKEN = "${env:FILESYSTEM_API_TOKEN}"
+
+[[servers]]
+name = "local-notes"
+command = "python"
+args = ["-m", "notes_server"]
