@@ -21,6 +21,7 @@ class TargetDefinition:
     mcp_servers_top_level_key: str | None
     mcp_configuration_encoding: str  # "json" or "toml"
     instruction_file_relative_path: str
+    instruction_file_is_markdown: bool
 
 
 TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
@@ -30,6 +31,7 @@ TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
         mcp_servers_top_level_key="mcpServers",
         mcp_configuration_encoding="json",
         instruction_file_relative_path="CLAUDE.md",
+        instruction_file_is_markdown=True,
     ),
     "cursor": TargetDefinition(
         target_name="cursor",
@@ -37,6 +39,7 @@ TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
         mcp_servers_top_level_key="mcpServers",
         mcp_configuration_encoding="json",
         instruction_file_relative_path=".cursorrules",
+        instruction_file_is_markdown=False,
     ),
     "vscode": TargetDefinition(
         target_name="vscode",
@@ -44,6 +47,7 @@ TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
         mcp_servers_top_level_key="servers",
         mcp_configuration_encoding="json",
         instruction_file_relative_path=".github/copilot-instructions.md",
+        instruction_file_is_markdown=True,
     ),
     "codex": TargetDefinition(
         target_name="codex",
@@ -51,6 +55,7 @@ TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
         mcp_servers_top_level_key=None,
         mcp_configuration_encoding="toml",
         instruction_file_relative_path="AGENTS.md",
+        instruction_file_is_markdown=True,
     ),
 }
 
