@@ -1,0 +1,65 @@
+name: "Agent Config Compiler Check"
+description: >-
+  Check a committed agent.toml against its generated Claude Code, Cursor,
+  VS Code and Codex files and fail the job on drift, literal secrets,
+  oversized instruction files, or contradictory rules.
+author: "Sai Prasad Veluru"
+
+inputs:
+  source-path:
+    description: "Path to the agent.toml source of truth."
+    required: false
+    default: "agent.toml"
+  output-directory:
+    description: >-
+      Directory the generated files live under, relative to the
+      workspace root.
+    required: false
+    default: "."
+  targets:
+    description: >-
+      Comma-separated target names to check (for example
+      "claude-code,codex"). Leave empty to check the targets named in
+      the source file, or every target when the source names none.
+    required: false
+    default: ""
+  python-version:
+    description: "Python version to install the compiler with."
+    required: false
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install the compiler from this action's own checkout
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+
+    - name: Check the generated files against the source
+      shell: bash
+      env:
+        SOURCE_PATH: ${{ inputs.source-path }}
+        OUTPUT_DIRECTORY: ${{ inputs.output-directory }}
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        check_arguments=(check --source "${SOURCE_PATH}" --output-directory "${OUTPUT_DIRECTORY}")
+        if [ -n "${TARGETS}" ]; then
+          IFS=',' read -r -a target_names <<< "${TARGETS}"
+          for target_name in "${target_names[@]}"; do
+            target_name="${target_name#"${target_name%%[![:space:]]*}"}"
+            target_name="${target_name%"${target_name##*[![:space:]]}"}"
+            if [ -n "${target_name}" ]; then
+              check_arguments+=(--target "${target_name}")
+            fi
+          done
+        fi
+        agent-config-compiler "${check_arguments[@]}"
+
+branding:
+  icon: "check-circle"
+  color: "blue"

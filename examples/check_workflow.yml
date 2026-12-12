@@ -1,0 +1,31 @@
+# Example GitHub Actions workflow for a repository that keeps its agent
+# configuration in agent.toml.
+#
+# Copy this file to .github/workflows/agent-config-check.yml in your own
+# repository, commit agent.toml and the files it generates, and the job
+# fails when a generated file drifts from the source, a secret value is
+# written literally, an instruction file grows past its limit, or two
+# instruction lines contradict each other.
+name: agent config check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the generated agent configuration
+        uses: saiprasadveluru139/agent-config-compiler@v0.2.0
+        with:
+          source-path: agent.toml
+          output-directory: .
+
+      # To check only some targets, name them comma-separated:
+      #   with:
+      #     source-path: agent.toml
+      #     output-directory: .
+      #     targets: "claude-code,codex"

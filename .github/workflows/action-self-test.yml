@@ -1,0 +1,54 @@
+name: action self-test
+
+# Exercises the GitHub Action in this repository (action.yml) the way a
+# user would: compile the bundled example source, check the fresh
+# output through the action (must pass), then hand-edit a generated
+# file and check again through the action (must fail on drift).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  action-self-test:
+    name: GitHub Action checks the example configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile the example source
+        run: |
+          python -m pip install .
+          agent-config-compiler compile --source examples/agent.toml --output-directory compiled-example
+
+      - name: Check the fresh compile through the action (must pass)
+        uses: ./
+        with:
+          source-path: examples/agent.toml
+          output-directory: compiled-example
+
+      - name: Hand-edit a generated file
+        run: printf '\nA hand edit.\n' >> compiled-example/AGENTS.md
+
+      - name: Check the drifted files through the action (must fail)
+        id: check-drifted-files
+        continue-on-error: true
+        uses: ./
+        with:
+          source-path: examples/agent.toml
+          output-directory: compiled-example
+
+      - name: Confirm the drifted check failed
+        run: |
+          if [ "${{ steps.check-drifted-files.outcome }}" != "failure" ]; then
+            echo "::error::The action passed against drifted generated files; it should have failed."
+            exit 1
+          fi
+          echo "The action correctly failed against drifted generated files."
