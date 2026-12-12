@@ -1,0 +1,57 @@
+"""The client formats the compiler can generate, described as data.
+
+Each target names where its MCP server configuration file lives, which
+top-level key that client's dialect uses for the server map, how its MCP
+file is encoded, and where its instruction file lives. Adding a client
+means adding one entry here plus, for a new encoding, one renderer in
+``compiler.py``.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+
+
+@dataclasses.dataclass(frozen=True)
+class TargetDefinition:
+    """One client format the compiler can write."""
+
+    target_name: str
+    mcp_configuration_relative_path: str
+    mcp_servers_top_level_key: str | None
+    mcp_configuration_encoding: str  # "json" or "toml"
+    instruction_file_relative_path: str
+
+
+TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
+    "claude-code": TargetDefinition(
+        target_name="claude-code",
+        mcp_configuration_relative_path=".mcp.json",
+        mcp_servers_top_level_key="mcpServers",
+        mcp_configuration_encoding="json",
+        instruction_file_relative_path="CLAUDE.md",
+    ),
+    "cursor": TargetDefinition(
+        target_name="cursor",
+        mcp_configuration_relative_path=".cursor/mcp.json",
+        mcp_servers_top_level_key="mcpServers",
+        mcp_configuration_encoding="json",
+        instruction_file_relative_path=".cursorrules",
+    ),
+    "vscode": TargetDefinition(
+        target_name="vscode",
+        mcp_configuration_relative_path=".vscode/mcp.json",
+        mcp_servers_top_level_key="servers",
+        mcp_configuration_encoding="json",
+        instruction_file_relative_path=".github/copilot-instructions.md",
+    ),
+    "codex": TargetDefinition(
+        target_name="codex",
+        mcp_configuration_relative_path=".codex/config.toml",
+        mcp_servers_top_level_key=None,
+        mcp_configuration_encoding="toml",
+        instruction_file_relative_path="AGENTS.md",
+    ),
+}
+
+ALL_TARGET_NAMES: tuple[str, ...] = tuple(TARGET_DEFINITIONS_BY_NAME)
