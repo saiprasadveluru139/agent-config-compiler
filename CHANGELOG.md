@@ -3,6 +3,30 @@
 All notable changes to this project are documented here. The format is
 based on Keep a Changelog, and this project follows semantic versioning.
 
+## [1.0.0] - 2026-12-11
+
+### Changed
+
+- Stability declaration, with no behaviour change from 0.3.0. The
+  following are the stable 1.x surface, changed only in a major
+  release: the `agent.toml` source format (project, instructions,
+  limits, targets and server definitions, with strict unknown-key
+  validation), the six compiled targets and their file layouts
+  (Claude Code, Cursor, VS Code, Codex, Gemini CLI and OpenCode,
+  including OpenCode's `{env:NAME}` reference translation and the
+  shared Codex/OpenCode `AGENTS.md`), the `${env:NAME}` secret
+  reference rule (references are copied literally and never resolved),
+  the linter's four rule families (drift, literal secrets and
+  malformed references, oversized instruction files, contradictory
+  directives), the `compile` and `check` commands with their 0/1/2
+  exit codes, the Python library API, and the GitHub Action's inputs
+  (`source-path`, `output-directory`, `targets`, `python-version`).
+- The GitHub Action reference in the README, the example workflow and
+  the structural tests now points at `@v1.0.0`.
+- Development Status classifier moves from Alpha to Beta.
+
+[1.0.0]: https://github.com/saiprasadveluru139/agent-config-compiler/releases/tag/v1.0.0
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

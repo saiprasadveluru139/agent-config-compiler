@@ -169,6 +169,18 @@ verifies the check fails with a drift problem naming that file:
 python examples/demo_compile_and_check.py
 ```
 
+## Stability
+
+Version 1.0.0 is a stability declaration: no behaviour changed from
+0.3.0. The stable 1.x surface — changed only in a major release — is
+the `agent.toml` source format, the six compiled targets and their
+file layouts (including OpenCode's `{env:NAME}` reference translation
+and the shared Codex/OpenCode `AGENTS.md`), the `${env:NAME}` secret
+reference rule, the linter's four rule families, the `compile` and
+`check` commands with their 0/1/2 exit codes, the Python library API,
+and the GitHub Action's inputs. Per-target instruction overrides
+remain a possible post-1.0 feature, not part of the 1.x surface.
+
 ## Honest limitations
 
 - Six clients, at the layouts their documentation describes today;
