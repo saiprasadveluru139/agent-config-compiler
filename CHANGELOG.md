@@ -3,6 +3,28 @@
 All notable changes to this project are documented here. The format is
 based on Keep a Changelog, and this project follows semantic versioning.
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Two targets, completing the six-client set the project set out to
+  cover, each verified against the client's own documentation before
+  it was built:
+  - `gemini` — Gemini CLI: MCP servers under `mcpServers` in
+    `.gemini/settings.json` (the same command/args/env entry shape as
+    Claude Code), instructions in `GEMINI.md`.
+  - `opencode` — OpenCode: `opencode.json` with servers nested under
+    `mcp.servers`, each `type: "local"` with the executable and its
+    arguments as one `command` array and environment variables under
+    `environment`. A source `${env:NAME}` secret reference is rendered
+    in OpenCode's own `{env:NAME}` syntax, which is the form OpenCode
+    expands. Instructions go to the project-root `AGENTS.md`, the file
+    OpenCode reads — the same file the Codex target writes, with
+    identical contents when both targets are selected.
+- The bundled example now compiles for all six targets.
+
+[0.3.0]: https://github.com/saiprasadveluru139/agent-config-compiler/releases/tag/v0.3.0
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

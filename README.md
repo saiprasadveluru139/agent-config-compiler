@@ -32,7 +32,7 @@ source file is parsed with the standard library's TOML reader.
 Write `agent.toml` in your project root:
 
 ```toml
-targets = ["claude-code", "cursor", "vscode", "codex"]
+targets = ["claude-code", "cursor", "vscode", "codex", "gemini", "opencode"]
 
 [project]
 name = "my-project"
@@ -71,10 +71,20 @@ agent-config-compiler check     # exit 0: no lint problems, no drift
 | cursor      | `.cursor/mcp.json`       | `.cursorrules`                      |
 | vscode      | `.vscode/mcp.json`       | `.github/copilot-instructions.md`   |
 | codex       | `.codex/config.toml`     | `AGENTS.md`                         |
+| gemini      | `.gemini/settings.json`  | `GEMINI.md`                         |
+| opencode    | `opencode.json`          | `AGENTS.md`                         |
 
-The JSON dialects differ the way the clients differ: Claude Code and
-Cursor read a top-level `mcpServers` map, VS Code reads `servers`, and
-Codex reads `[mcp_servers.<name>]` TOML tables. Instruction files carry a
+The dialects differ the way the clients differ: Claude Code, Cursor and
+Gemini CLI read a top-level `mcpServers` map (Gemini's lives inside its
+`.gemini/settings.json`), VS Code reads `servers`, Codex reads
+`[mcp_servers.<name>]` TOML tables, and OpenCode nests its servers under
+`mcp.servers` in `opencode.json`, each as `type: "local"` with the
+executable and its arguments as one `command` array and environment
+variables under `environment` — where a secret reference is written in
+OpenCode's own `{env:NAME}` syntax, so the compiler translates a source
+`${env:NAME}` reference for that target instead of copying it. Codex
+and OpenCode both read the project-root `AGENTS.md`, so selecting both
+writes that one file with the same contents. Instruction files carry a
 generated-file header naming the source; JSON files cannot hold comments,
 so they are kept byte-exact compiler output instead, which is what the
 drift check compares.
@@ -161,7 +171,7 @@ python examples/demo_compile_and_check.py
 
 ## Honest limitations
 
-- Four clients, at the layouts their documentation describes today;
+- Six clients, at the layouts their documentation describes today;
   client configuration formats change, and a target is only as current
   as its last check against those docs.
 - The contradiction rule reads plain always/never and must/must-not

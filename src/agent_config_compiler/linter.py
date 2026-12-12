@@ -90,7 +90,14 @@ def find_drift_problems(
     """Compare compiled files against what is actually on disk."""
     output_root = pathlib.Path(output_directory)
     problems: list[LintProblem] = []
+    checked_relative_paths: set[str] = set()
     for compiled_file in compiled_files:
+        # Two targets can generate the same file (Codex and OpenCode
+        # both write AGENTS.md, with identical contents); check each
+        # distinct path once so a shared file is reported once.
+        if compiled_file.relative_path in checked_relative_paths:
+            continue
+        checked_relative_paths.add(compiled_file.relative_path)
         on_disk_path = output_root / compiled_file.relative_path
         if not on_disk_path.is_file():
             problems.append(

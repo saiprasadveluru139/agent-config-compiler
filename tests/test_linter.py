@@ -148,5 +148,9 @@ def test_a_hand_edited_generated_file_is_drift(tmp_path):
 def test_a_missing_generated_file_is_reported(tmp_path):
     compiled_files = compile_configuration(CLEAN_CONFIGURATION)
     problems = find_drift_problems(compiled_files, tmp_path)
-    assert len(problems) == len(compiled_files)
+    # One problem per distinct generated path: Codex and OpenCode both
+    # generate AGENTS.md, and the shared file is reported once.
+    distinct_paths = {compiled_file.relative_path for compiled_file in compiled_files}
+    assert len(problems) == len(distinct_paths)
+    assert {problem.relative_path for problem in problems} == distinct_paths
     assert {problem.rule_name for problem in problems} == {"missing-generated-file"}

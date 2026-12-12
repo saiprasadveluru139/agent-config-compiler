@@ -7,7 +7,7 @@
 #
 #   agent-config-compiler check --source examples/agent.toml --output-directory compiled-example
 
-targets = ["claude-code", "cursor", "vscode", "codex"]
+targets = ["claude-code", "cursor", "vscode", "codex", "gemini", "opencode"]
 
 [project]
 name = "example-project"
