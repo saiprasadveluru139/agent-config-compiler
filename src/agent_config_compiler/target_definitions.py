@@ -57,6 +57,14 @@ TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
         instruction_file_relative_path="AGENTS.md",
         instruction_file_is_markdown=True,
     ),
+    "gemini": TargetDefinition(
+        target_name="gemini",
+        mcp_configuration_relative_path=".gemini/settings.json",
+        mcp_servers_top_level_key="mcpServers",
+        mcp_configuration_encoding="json",
+        instruction_file_relative_path="GEMINI.md",
+        instruction_file_is_markdown=True,
+    ),
 }
 
 ALL_TARGET_NAMES: tuple[str, ...] = tuple(TARGET_DEFINITIONS_BY_NAME)
