@@ -13,6 +13,7 @@ import json
 import pathlib
 
 from agent_config_compiler.source_configuration import (
+    ENVIRONMENT_VARIABLE_REFERENCE_PATTERN,
     AgentConfiguration,
     ConfigurationError,
     McpServerDefinition,
@@ -113,6 +114,8 @@ def _render_mcp_configuration(
 ) -> str:
     if target_definition.mcp_configuration_encoding == "toml":
         return _render_toml_mcp_configuration(configuration)
+    if target_definition.mcp_configuration_encoding == "opencode-json":
+        return _render_opencode_mcp_configuration(configuration)
     server_entries = {
         server.server_name: _server_entry_as_json_value(server)
         for server in configuration.servers
@@ -128,6 +131,43 @@ def _server_entry_as_json_value(server: McpServerDefinition) -> dict:
     if server.environment_variables:
         entry["env"] = dict(server.environment_variables)
     return entry
+
+
+def _render_opencode_mcp_configuration(configuration: AgentConfiguration) -> str:
+    """Render OpenCode's dialect, per its published MCP documentation.
+
+    OpenCode's project configuration is ``opencode.json``: servers live
+    under ``mcp.servers``, a local server is ``type: "local"`` with the
+    executable and its arguments as one ``command`` array, environment
+    variables go under ``environment``, and a secret reference is
+    written in OpenCode's own ``{env:NAME}`` syntax (the ``$`` form is
+    not expanded there), so a source ``${env:NAME}`` reference is
+    translated rather than copied.
+    """
+    server_entries = {}
+    for server in configuration.servers:
+        entry: dict = {
+            "type": "local",
+            "command": [server.launch_command, *server.command_arguments],
+        }
+        if server.environment_variables:
+            entry["environment"] = {
+                variable_name: _opencode_environment_variable_value(variable_value)
+                for variable_name, variable_value in server.environment_variables.items()
+            }
+        server_entries[server.server_name] = entry
+    document = {
+        "$schema": "https://opencode.ai/config.json",
+        "mcp": {"servers": server_entries},
+    }
+    return json.dumps(document, indent=2) + "\n"
+
+
+def _opencode_environment_variable_value(value: str) -> str:
+    reference_match = ENVIRONMENT_VARIABLE_REFERENCE_PATTERN.match(value)
+    if reference_match is None:
+        return value
+    return "{env:" + reference_match.group(1) + "}"
 
 
 def _render_toml_mcp_configuration(configuration: AgentConfiguration) -> str:

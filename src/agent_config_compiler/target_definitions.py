@@ -19,7 +19,7 @@ class TargetDefinition:
     target_name: str
     mcp_configuration_relative_path: str
     mcp_servers_top_level_key: str | None
-    mcp_configuration_encoding: str  # "json" or "toml"
+    mcp_configuration_encoding: str  # "json", "toml" or "opencode-json"
     instruction_file_relative_path: str
     instruction_file_is_markdown: bool
 
@@ -63,6 +63,17 @@ TARGET_DEFINITIONS_BY_NAME: dict[str, TargetDefinition] = {
         mcp_servers_top_level_key="mcpServers",
         mcp_configuration_encoding="json",
         instruction_file_relative_path="GEMINI.md",
+        instruction_file_is_markdown=True,
+    ),
+    "opencode": TargetDefinition(
+        target_name="opencode",
+        mcp_configuration_relative_path="opencode.json",
+        mcp_servers_top_level_key=None,
+        mcp_configuration_encoding="opencode-json",
+        # OpenCode reads the same project-root AGENTS.md as Codex, so
+        # selecting both targets writes that one file with the same
+        # contents (the two compiled entries are byte-identical).
+        instruction_file_relative_path="AGENTS.md",
         instruction_file_is_markdown=True,
     ),
 }

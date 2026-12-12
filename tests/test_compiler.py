@@ -54,6 +54,7 @@ def test_compiles_every_target_by_default():
         "AGENTS.md",
         ".gemini/settings.json",
         "GEMINI.md",
+        "opencode.json",
     }
 
 
@@ -94,6 +95,45 @@ def test_gemini_uses_the_mcp_servers_key_in_its_settings_file():
         "${env:FILESYSTEM_API_TOKEN}"
     )
     assert document["mcpServers"]["local-notes"] == {"command": "python"}
+
+
+def test_opencode_uses_its_own_nested_dialect():
+    # Per OpenCode's MCP documentation: servers sit under mcp.servers,
+    # a local server carries "type": "local" and one combined command
+    # array, environment variables go under "environment", and a secret
+    # reference is written in OpenCode's {env:NAME} syntax.
+    document = json.loads(compiled_by_path()["opencode.json"])
+    assert document["$schema"] == "https://opencode.ai/config.json"
+    filesystem_entry = document["mcp"]["servers"]["filesystem"]
+    assert filesystem_entry["type"] == "local"
+    assert filesystem_entry["command"] == [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        ".",
+    ]
+    assert filesystem_entry["environment"] == {
+        "PROJECT_ROOT": ".",
+        "FILESYSTEM_API_TOKEN": "{env:FILESYSTEM_API_TOKEN}",
+    }
+    assert document["mcp"]["servers"]["local-notes"] == {
+        "type": "local",
+        "command": ["python"],
+    }
+
+
+def test_codex_and_opencode_share_the_same_agents_file():
+    compiled_files = compile_configuration(CONFIGURATION)
+    agents_entries = [
+        compiled_file
+        for compiled_file in compiled_files
+        if compiled_file.relative_path == "AGENTS.md"
+    ]
+    assert {entry.target_name for entry in agents_entries} == {
+        "codex",
+        "opencode",
+    }
+    assert len({entry.file_contents for entry in agents_entries}) == 1
 
 
 def test_vscode_uses_the_servers_key():
@@ -158,7 +198,7 @@ def test_write_compiled_files_creates_nested_directories(tmp_path):
     written_paths = write_compiled_files(
         compile_configuration(CONFIGURATION), tmp_path
     )
-    assert len(written_paths) == 10
+    assert len(written_paths) == 12
     assert (tmp_path / ".vscode" / "mcp.json").is_file()
     assert (tmp_path / ".github" / "copilot-instructions.md").is_file()
     on_disk = (tmp_path / ".mcp.json").read_text(encoding="utf-8")
