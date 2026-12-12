@@ -134,7 +134,7 @@ the action installs the compiler from the ref you pin, so the version
 that checks is the version you chose:
 
 ```yaml
-- uses: saiprasadveluru139/agent-config-compiler@v0.2.0
+- uses: saiprasadveluru139/agent-config-compiler@v1.0.0
   with:
     source-path: agent.toml      # default: agent.toml
     output-directory: .          # default: .

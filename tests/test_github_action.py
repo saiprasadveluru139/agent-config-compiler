@@ -63,6 +63,6 @@ def test_self_test_workflow_checks_clean_and_drifted_files_through_the_action() 
 
 def test_example_workflow_shows_the_published_action_reference() -> None:
     assert (
-        "uses: saiprasadveluru139/agent-config-compiler@v0.2.0"
+        "uses: saiprasadveluru139/agent-config-compiler@v1.0.0"
         in EXAMPLE_WORKFLOW_TEXT
     )
