@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. The format is
 based on Keep a Changelog, and this project follows semantic versioning.
 
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- A GitHub Action wrapper for the `check` command: the repository is a
+  composite action (`uses: saiprasadveluru139/agent-config-compiler@v0.2.0`
+  with `source-path`, `output-directory`, an optional comma-separated
+  `targets` list, and `python-version`). The action installs the
+  compiler from its own checkout, so the version that runs the check is
+  exactly the action ref pinned in the workflow. A self-test workflow
+  runs the action against a fresh compile of the bundled example
+  (passes) and against a hand-edited generated file (fails on drift) on
+  every push, and `examples/check_workflow.yml` is a copy-ready
+  workflow. The action's step logic was also simulated locally in both
+  selection modes before release (clean exit 0, drift exit 1).
+
+[0.2.0]: https://github.com/saiprasadveluru139/agent-config-compiler/releases/tag/v0.2.0
+
 ## [0.1.0] - 2026-12-11
 
 ### Added

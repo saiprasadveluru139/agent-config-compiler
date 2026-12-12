@@ -117,6 +117,24 @@ value that looks like a reference must be a complete one.
 `compile` runs the source-level rules too and refuses to write anything
 while they fail.
 
+## GitHub Action
+
+The check is also a GitHub Action, so the CI step is one `uses:` line —
+the action installs the compiler from the ref you pin, so the version
+that checks is the version you chose:
+
+```yaml
+- uses: saiprasadveluru139/agent-config-compiler@v0.2.0
+  with:
+    source-path: agent.toml      # default: agent.toml
+    output-directory: .          # default: .
+    # targets: "claude-code,codex"   # optional; default: the source's list
+```
+
+`examples/check_workflow.yml` is a complete workflow to copy into
+`.github/workflows/`. The job fails with the same problems and exit
+code as a local `check`.
+
 ## Library use
 
 ```python
