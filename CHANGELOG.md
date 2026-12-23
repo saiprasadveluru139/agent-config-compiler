@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. The format is
 based on Keep a Changelog, and this project follows semantic versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- Requesting the same target more than once (for example
+  `--target codex --target codex` on the command line, or a repeated
+  name passed to `compile_configuration` / `resolve_target_names`)
+  is now a setup error, matching the source file's own `targets`
+  list, which already rejected duplicates. Previously the duplicated
+  target's files were compiled and written twice.
+- The README install section no longer says the package is not on
+  PyPI yet; `pip install agent-config-compiler` installs the
+  published 1.0.0 release.
+
 ## [1.0.0] - 2026-12-11
 
 ### Changed

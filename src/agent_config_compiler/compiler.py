@@ -59,6 +59,19 @@ def resolve_target_names(
                 + "; known targets are: "
                 + ", ".join(ALL_TARGET_NAMES)
             )
+        duplicated_target_names = sorted(
+            {
+                name
+                for name in requested_target_names
+                if requested_target_names.count(name) > 1
+            }
+        )
+        if duplicated_target_names:
+            raise ConfigurationError(
+                "target(s) requested more than once: "
+                + ", ".join(duplicated_target_names)
+                + "; request each target at most once"
+            )
         return tuple(requested_target_names)
     if configuration.target_names:
         return configuration.target_names

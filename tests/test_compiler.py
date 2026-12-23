@@ -194,6 +194,16 @@ def test_an_explicit_request_overrides_the_source_selection():
         resolve_target_names(CONFIGURATION, ("emacs",))
 
 
+def test_a_target_requested_more_than_once_is_an_error():
+    # The source file's own targets list already rejects duplicates; a
+    # repeated --target flag must not slip past and compile (and write)
+    # the same target's files twice.
+    with pytest.raises(ConfigurationError, match="more than once"):
+        resolve_target_names(CONFIGURATION, ("codex", "codex"))
+    with pytest.raises(ConfigurationError, match="more than once"):
+        compile_configuration(CONFIGURATION, ("cursor", "codex", "cursor"))
+
+
 def test_write_compiled_files_creates_nested_directories(tmp_path):
     written_paths = write_compiled_files(
         compile_configuration(CONFIGURATION), tmp_path

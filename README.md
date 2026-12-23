@@ -20,8 +20,7 @@ lines contradict each other.
 ## Install
 
 ```bash
-pip install agent-config-compiler   # not on PyPI yet
-pip install git+https://github.com/saiprasadveluru139/agent-config-compiler
+pip install agent-config-compiler
 ```
 
 Requires Python 3.11 or later. There are no runtime dependencies; the
@@ -91,7 +90,8 @@ drift check compares.
 
 Useful options on both commands: `--source <path>` (default `agent.toml`),
 `--output-directory <path>` (default the current directory), and
-`--target <name>` (repeatable; overrides the source file's target list).
+`--target <name>` (repeatable; overrides the source file's target list;
+naming the same target twice is a setup error).
 
 Exit codes: `0` success, `1` lint problems or drift found, `2` setup
 error (unreadable or invalid source, unknown target).
